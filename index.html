@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clínica SaludPlus — Registro de Citas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:linear-gradient(135deg,#f5f7fb 0%,#eef2f7 100%);color:#0f172a}
+.container{max-width:1120px;margin:0 auto;padding:24px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#22c55e);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+.title{font-weight:700;font-size:18px}
+.badge{font-size:12px;background:#e2f7f1;color:#065f46;padding:6px 10px;border-radius:999px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}
+.card{background:white;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 6px 24px rgba(2,6,23,.06)}
+.card-header{padding:20px 24px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+.card-title{font-weight:700}
+.pill{background:#eff6ff;color:#1e40af;padding:6px 10px;border-radius:999px;font-size:12px}
+.card-body{padding:24px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.col-12{grid-column:span 12}
+.col-6{grid-column:span 6}
+.col-4{grid-column:span 4}
+.col-3{grid-column:span 3}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.col-6,.col-4,.col-3{grid-column:span 12}}
+label{display:block;font-size:13px;color:#334155;margin-bottom:8px}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;font-size:14px;color:#0f172a;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#0ea5e9;background:white}
+.hint{font-size:12px;color:#64748b;margin-top:6px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;padding:16px 24px;border-top:1px solid #e5e7eb}
+.btn{appearance:none;border:none;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+.btn.primary{background:#0ea5e9;color:white}
+.btn.secondary{background:#f1f5f9;color:#0f172a}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.summary{margin-top:24px}
+.summary-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #e5e7eb}
+.success{display:none;margin-top:16px;padding:14px 16px;border-radius:12px;background:#ecfdf5;color:#065f46}
+.footer{margin-top:24px;color:#64748b;font-size:12px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 10px;border-radius:999px;background:#f1f5f9;color:#0f172a;font-size:12px}
+.divider{height:1px;background:#e5e7eb;margin:12px 0}
+.stack{display:flex;flex-direction:column;gap:28px}
+.warning{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;padding:8px 12px;border-radius:12px;font-size:12px}
+.auth-status{margin-top:12px;font-size:12px;color:#334155}
+.auth-actions{display:flex;gap:8px;margin-top:12px}
+.hidden{display:none}
+.error{display:none;margin-top:16px;padding:14px 16px;border-radius:12px;background:#fee2e2;color:#991b1b}
+</style>
+<script>window.SUPABASE_URL='https://tinwwllrccgvvazzrmpp.supabase.co';window.SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRpbnd3bGxyY2NndnZhenpybXBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ3ODcyNzIsImV4cCI6MjA4MDM2MzI3Mn0.s5saAZE4yQaUx8NXL2iwThbwxR-z9F0CF6FE3ZSrxro';</script>
+<script>window.PREFILL_EMAIL='grettel.camacho@gmail.com';</script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">SP</div>
+      <div class="title">Clínica SaludPlus</div>
+    </div>
+    <div class="badge">Registro de citas</div>
+  </div>
+
+  <div id="config-warning" class="warning hidden">Configura SUPABASE_URL y SUPABASE_ANON_KEY para guardar en Supabase.</div>
+  <div class="hero">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Agenda tu cita</div>
+        <div class="pill">Atención integral</div>
+      </div>
+      <form id="form-cita" class="card-body" autocomplete="on">
+        <div class="grid">
+          <div class="col-6">
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" name="nombre" type="text" required minlength="3" placeholder="Nombre y Apellidos">
+          </div>
+          <div class="col-6">
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" required placeholder="tucorreo@ejemplo.com">
+          </div>
+          <div class="col-6">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" name="telefono" type="tel" required pattern="^[0-9]{9,15}$" placeholder="Ej. 987654321">
+            <div class="hint">Solo números, 9–15 dígitos</div>
+          </div>
+          <div class="col-6">
+            <label for="documento">Documento de identidad</label>
+            <input id="documento" name="documento" type="text" required minlength="6" maxlength="20" placeholder="DNI / Pasaporte">
+          </div>
+          <div class="col-6">
+            <label for="especialidad">Especialidad</label>
+            <select id="especialidad" name="especialidad" required></select>
+          </div>
+          <div class="col-6">
+            <label for="medico">Médico</label>
+            <select id="medico" name="medico" required></select>
+          </div>
+          <div class="col-4">
+            <label for="fecha">Fecha</label>
+            <input id="fecha" name="fecha" type="date" required>
+          </div>
+          <div class="col-4">
+            <label for="hora">Hora</label>
+            <input id="hora" name="hora" type="time" required min="08:00" max="18:00" step="1800">
+            <div class="hint">Horario: 08:00–18:00, cada 30 min</div>
+          </div>
+          <div class="col-4">
+            <label for="modalidad">Modalidad</label>
+            <select id="modalidad" name="modalidad" required>
+              <option value="presencial">Presencial</option>
+              <option value="virtual">Virtual</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="motivo">Motivo de la consulta</label>
+            <textarea id="motivo" name="motivo" rows="3" required placeholder="Describe brevemente tu motivo"></textarea>
+          </div>
+          <div class="col-12">
+            <div class="chips" id="chips-especialidades"></div>
+          </div>
+          <div class="col-12">
+            <div class="divider"></div>
+            <label><input type="checkbox" id="consentimiento" required> Acepto la política de privacidad y tratamiento de datos</label>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary">Registrar cita</button>
+          <button type="reset" class="btn secondary">Limpiar</button>
+        </div>
+        <div id="exito" class="success">Tu cita ha sido registrada. Se envió confirmación al correo.</div>
+        <div id="error" class="error"></div>
+        <div id="resumen" class="summary"></div>
+      </form>
+    </div>
+
+    <div class="stack">
+      <div class="card" id="auth-card">
+        <div class="card-header">
+          <div class="card-title" id="auth-title">Tu cuenta</div>
+          <div class="pill">Supabase</div>
+        </div>
+        <div class="card-body">
+          <div id="auth-fields">
+            <label for="auth-email">Correo</label>
+            <input id="auth-email" type="email" placeholder="usuario@ejemplo.com">
+            <label for="auth-password" style="margin-top:12px">Contraseña</label>
+            <input id="auth-password" type="password" placeholder="••••••••">
+            <div class="auth-actions">
+              <button id="btn-login" class="btn primary" type="button">Iniciar sesión</button>
+              <button id="btn-signup" class="btn secondary" type="button">Registrarme</button>
+            </div>
+          </div>
+          <div id="auth-session" class="hidden">
+            <div class="chips"><span class="chip" id="session-user"></span></div>
+            <div class="auth-actions">
+              <button id="btn-logout" class="btn secondary" type="button">Cerrar sesión</button>
+            </div>
+          </div>
+          <div id="auth-status" class="auth-status"></div>
+        </div>
+      </div>
+      <div class="card" id="mis-citas-card">
+        <div class="card-header">
+          <div class="card-title">Mis citas</div>
+          <div class="pill">Tu agenda</div>
+        </div>
+        <div class="card-body">
+          <div class="grid" style="margin-bottom:12px">
+            <div class="col-6">
+              <label for="filtro-especialidad">Filtrar por especialidad</label>
+              <select id="filtro-especialidad"></select>
+            </div>
+            <div class="col-6">
+              <label for="filtro-medico">Buscar por médico</label>
+              <input id="filtro-medico" type="text" placeholder="Nombre del médico">
+            </div>
+          </div>
+          <div class="auth-actions">
+            <button id="btn-aplicar-filtro" class="btn secondary" type="button">Aplicar filtros</button>
+            <button id="btn-limpiar-filtro" class="btn secondary" type="button">Limpiar</button>
+          </div>
+          <div id="appointments-list"></div>
+          <div class="actions" id="paginador">
+            <button id="btn-prev" class="btn secondary" type="button">Anterior</button>
+            <div id="page-info" class="chip"></div>
+            <button id="btn-next" class="btn secondary" type="button">Siguiente</button>
+          </div>
+          <div class="divider"></div>
+          <div id="repro-form" class="hidden">
+            <label for="repro-fecha">Nueva fecha</label>
+            <input id="repro-fecha" type="date">
+            <label for="repro-hora" style="margin-top:12px">Nueva hora</label>
+            <input id="repro-hora" type="time" min="08:00" max="18:00" step="1800">
+            <input id="repro-id" type="hidden">
+            <div class="auth-actions">
+              <button id="btn-repro-save" class="btn primary" type="button">Guardar cambios</button>
+              <button id="btn-repro-cancel" class="btn secondary" type="button">Cancelar</button>
+            </div>
+          </div>
+          <div id="mis-status" class="auth-status"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Especialidades</div>
+          <div class="pill">Equipo certificado</div>
+        </div>
+        <div class="card-body">
+          <div class="chips">
+            <span class="chip">Medicina General</span>
+            <span class="chip">Pediatría</span>
+            <span class="chip">Cardiología</span>
+            <span class="chip">Dermatología</span>
+            <span class="chip">Ginecología</span>
+            <span class="chip">Neurología</span>
+            <span class="chip">Odontología</span>
+            <span class="chip">Oftalmología</span>
+          </div>
+          <div class="divider"></div>
+          <div class="footer">Atención de lunes a sábado. Urgencias 24/7.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">© 2025 Clínica SaludPlus. Todos los derechos reservados.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const especialidades = [
+  { id:"medicina-general", nombre:"Medicina General" },
+  { id:"pediatria", nombre:"Pediatría" },
+  { id:"cardiologia", nombre:"Cardiología" },
+  { id:"dermatologia", nombre:"Dermatología" },
+  { id:"ginecologia", nombre:"Ginecología" },
+  { id:"neurologia", nombre:"Neurología" },
+  { id:"odontologia", nombre:"Odontología" },
+  { id:"oftalmologia", nombre:"Oftalmología" }
+]
+const medicosPorEspecialidad = {
+  "medicina-general": ["Dra. Laura Gómez","Dr. Carlos Pérez"],
+  "pediatria": ["Dra. Ana Ríos","Dr. Mateo Silva"],
+  "cardiologia": ["Dr. Javier Torres","Dra. Sofía Mena"],
+  "dermatologia": ["Dra. Claudia Vega","Dr. Andrés León"],
+  "ginecologia": ["Dra. Paula Ruiz","Dr. Emilio Castro"],
+  "neurologia": ["Dr. Martín Herrera","Dra. Valeria Soto"],
+  "odontologia": ["Dr. Nicolás Duarte","Dra. Camila Ávila"],
+  "oftalmologia": ["Dra. Teresa Ibarra","Dr. Luis Márquez"]
+}
+const selectEspecialidad = document.getElementById("especialidad")
+const selectMedico = document.getElementById("medico")
+const chipsEspecialidades = document.getElementById("chips-especialidades")
+const inputFecha = document.getElementById("fecha")
+const inputHora = document.getElementById("hora")
+const form = document.getElementById("form-cita")
+const exito = document.getElementById("exito")
+const resumen = document.getElementById("resumen")
+const configWarning = document.getElementById("config-warning")
+const authEmail = document.getElementById("auth-email")
+const authPassword = document.getElementById("auth-password")
+const btnLogin = document.getElementById("btn-login")
+const btnSignup = document.getElementById("btn-signup")
+const btnLogout = document.getElementById("btn-logout")
+const authFields = document.getElementById("auth-fields")
+const authSession = document.getElementById("auth-session")
+const authStatus = document.getElementById("auth-status")
+const sessionUser = document.getElementById("session-user")
+const appointmentsList = document.getElementById("appointments-list")
+const misStatus = document.getElementById("mis-status")
+const reproForm = document.getElementById("repro-form")
+const reproFecha = document.getElementById("repro-fecha")
+const reproHora = document.getElementById("repro-hora")
+const reproId = document.getElementById("repro-id")
+const filtroEspecialidad = document.getElementById("filtro-especialidad")
+const filtroMedico = document.getElementById("filtro-medico")
+const btnAplicarFiltro = document.getElementById("btn-aplicar-filtro")
+const btnLimpiarFiltro = document.getElementById("btn-limpiar-filtro")
+const btnPrev = document.getElementById("btn-prev")
+const btnNext = document.getElementById("btn-next")
+const pageInfo = document.getElementById("page-info")
+let currentPage = 1
+let pageSize = 10
+let totalCount = 0
+let sb = null
+if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && typeof supabase !== "undefined") {
+  sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+} else {
+  configWarning.classList.remove("hidden")
+}
+function hoyISO(){
+  const h=new Date()
+  const y=h.getFullYear()
+  const m=String(h.getMonth()+1).padStart(2,"0")
+  const d=String(h.getDate()).padStart(2,"0")
+  return `${y}-${m}-${d}`
+}
+function popularEspecialidades(){
+  selectEspecialidad.innerHTML = ""
+  especialidades.forEach(e=>{
+    const o=document.createElement("option")
+    o.value=e.id
+    o.textContent=e.nombre
+    selectEspecialidad.appendChild(o)
+  })
+}
+function popularMedicos(){
+  const esp=selectEspecialidad.value
+  const med=medicosPorEspecialidad[esp]||[]
+  selectMedico.innerHTML=""
+  med.forEach(m=>{
+    const o=document.createElement("option")
+    o.value=m
+    o.textContent=m
+    selectMedico.appendChild(o)
+  })
+}
+function renderChips(){
+  chipsEspecialidades.innerHTML=""
+  especialidades.forEach(e=>{
+    const s=document.createElement("span")
+    s.className="chip"
+    s.textContent=e.nombre
+    chipsEspecialidades.appendChild(s)
+  })
+}
+function validarHora(){
+  const v=inputHora.value
+  if(!v)return false
+  const [hh,mm]=v.split(":").map(Number)
+  const total=hh*60+mm
+  return total>=480 && total<=1080 && mm%30===0
+}
+function buildResumen(data){
+  resumen.innerHTML=""
+  const entries=[
+    ["Paciente", data.nombre],
+    ["Correo", data.email],
+    ["Teléfono", data.telefono],
+    ["Documento", data.documento],
+    ["Especialidad", especialidades.find(e=>e.id===data.especialidad)?.nombre||""],
+    ["Médico", data.medico],
+    ["Fecha", data.fecha],
+    ["Hora", data.hora],
+    ["Modalidad", data.modalidad],
+    ["Motivo", data.motivo]
+  ]
+  entries.forEach(([k,v])=>{
+    const row=document.createElement("div")
+    row.className="summary-item"
+    const a=document.createElement("div")
+    const b=document.createElement("div")
+    a.textContent=k
+    b.textContent=v
+    row.appendChild(a)
+    row.appendChild(b)
+    resumen.appendChild(row)
+  })
+}
+function updateAuthUI(session){
+  if(!sb)return
+  const logged=!!session?.user
+  if(logged){
+    authFields.classList.add("hidden")
+    authSession.classList.remove("hidden")
+    sessionUser.textContent=session.user.email
+    authStatus.textContent=""
+  }else{
+    authFields.classList.remove("hidden")
+    authSession.classList.add("hidden")
+    sessionUser.textContent=""
+  }
+}
+async function loadAppointments(){
+  if(!sb){
+    appointmentsList.innerHTML=""
+    misStatus.textContent=""
+    return
+  }
+  const { data: { session } } = await sb.auth.getSession()
+  if(!session?.user){
+    appointmentsList.innerHTML=""
+    misStatus.textContent="Inicia sesión para ver tus citas"
+    return
+  }
+  misStatus.textContent=""
+  let q = sb.from('appointments').select('*', { count: 'exact' }).eq('user_id', session.user.id)
+  const esp = filtroEspecialidad?.value
+  const term = (filtroMedico?.value||'').trim()
+  if(esp && esp !== '__all__') q = q.eq('especialidad_id', esp)
+  if(term) q = q.ilike('medico', `%${term}%`)
+  const from = (currentPage-1)*pageSize
+  const to = from + pageSize - 1
+  q = q.order('fecha', { ascending: true }).order('hora', { ascending: true }).range(from, to)
+  const { data, error, count } = await q
+  if(error){
+    appointmentsList.innerHTML=""
+    misStatus.textContent="No se pudieron cargar las citas"
+    return
+  }
+  totalCount = count||0
+  updatePaginator()
+  renderAppointments(data||[])
+}
+function renderAppointments(items){
+  appointmentsList.innerHTML=""
+  if(!items.length){
+    const e=document.createElement('div')
+    e.className='hint'
+    e.textContent='No tienes citas registradas'
+    appointmentsList.appendChild(e)
+    return
+  }
+  items.forEach(it=>{
+    const row=document.createElement('div')
+    row.className='summary-item'
+    const left=document.createElement('div')
+    const right=document.createElement('div')
+    left.textContent=`${it.especialidad_nombre} — ${it.medico}`
+    const actions=document.createElement('div')
+    const info=document.createElement('div')
+    info.textContent=`${it.fecha} ${it.hora} · ${it.modalidad}`
+    const btnRep=document.createElement('button')
+    btnRep.className='btn primary'
+    btnRep.type='button'
+    btnRep.textContent='Reprogramar'
+    btnRep.dataset.action='reprogramar'
+    btnRep.dataset.id=it.id
+    const btnDel=document.createElement('button')
+    btnDel.className='btn secondary'
+    btnDel.type='button'
+    btnDel.textContent='Cancelar'
+    btnDel.dataset.action='cancelar'
+    btnDel.dataset.id=it.id
+    actions.appendChild(info)
+    actions.appendChild(btnRep)
+    actions.appendChild(btnDel)
+    right.appendChild(actions)
+    row.appendChild(left)
+    row.appendChild(right)
+    appointmentsList.appendChild(row)
+  })
+}
+document.addEventListener("DOMContentLoaded",async()=>{
+  inputFecha.min=hoyISO()
+  popularEspecialidades()
+  popularMedicos()
+  renderChips()
+  if(filtroEspecialidad){
+    filtroEspecialidad.innerHTML=''
+    const optAll=document.createElement('option')
+    optAll.value='__all__'
+    optAll.textContent='Todas'
+    filtroEspecialidad.appendChild(optAll)
+    especialidades.forEach(e=>{
+      const o=document.createElement('option')
+      o.value=e.id
+      o.textContent=e.nombre
+      filtroEspecialidad.appendChild(o)
+    })
+  }
+  if(window.PREFILL_EMAIL){
+    try{ if(authEmail) authEmail.value=window.PREFILL_EMAIL }catch{}
+    try{ if(form && form.email) form.email.value=window.PREFILL_EMAIL }catch{}
+  }
+  if(sb){
+    const { data: { session } } = await sb.auth.getSession()
+    updateAuthUI(session)
+    sb.auth.onAuthStateChange((_, s)=>updateAuthUI(s))
+    await loadAppointments()
+  }
+})
+selectEspecialidad.addEventListener("change",()=>{
+  popularMedicos()
+})
+btnLogin?.addEventListener("click",async()=>{
+  if(!sb)return
+  authStatus.textContent=""
+  const email=(authEmail?.value||"").trim()
+  const password=(authPassword?.value||"")
+  const { error } = await sb.auth.signInWithPassword({ email, password })
+  if(error){ authStatus.textContent="Error de autenticación" }
+  else { await loadAppointments() }
+})
+btnSignup?.addEventListener("click",async()=>{
+  if(!sb)return
+  authStatus.textContent=""
+  const email=(authEmail?.value||"").trim()
+  const password=(authPassword?.value||"")
+  const { error } = await sb.auth.signUp({ email, password })
+  if(error){ authStatus.textContent="No se pudo registrar" } else { authStatus.textContent="Revisa tu correo para confirmar" }
+})
+btnLogout?.addEventListener("click",async()=>{
+  if(!sb)return
+  await sb.auth.signOut()
+  await loadAppointments()
+})
+form.addEventListener("submit",async e=>{
+  e.preventDefault()
+  if(!form.reportValidity())return
+  if(!validarHora()){
+    inputHora.setCustomValidity("Seleccione una hora válida dentro del horario")
+    inputHora.reportValidity()
+    inputHora.setCustomValidity("")
+    return
+  }
+  const data={
+    nombre:form.nombre.value.trim(),
+    email:form.email.value.trim(),
+    telefono:form.telefono.value.trim(),
+    documento:form.documento.value.trim(),
+    especialidad:form.especialidad.value,
+    medico:form.medico.value,
+    fecha:form.fecha.value,
+    hora:form.hora.value,
+    modalidad:form.modalidad.value,
+    motivo:form.motivo.value.trim()
+  }
+  buildResumen(data)
+  if(sb){
+    const { data: { session } } = await sb.auth.getSession()
+    const payload={
+      nombre:data.nombre,
+      email:data.email,
+      telefono:data.telefono,
+      documento:data.documento,
+      especialidad_id:data.especialidad,
+      especialidad_nombre:especialidades.find(e=>e.id===data.especialidad)?.nombre||"",
+      medico:data.medico,
+      fecha:data.fecha,
+      hora:data.hora,
+      modalidad:data.modalidad,
+      motivo:data.motivo,
+      user_id:session?.user?.id||null
+    }
+    const { error } = await sb.from('appointments').insert([payload])
+    if(error){
+      document.getElementById("error").textContent="No se pudo guardar en Supabase"
+      document.getElementById("error").style.display="block"
+      exito.style.display="none"
+      return
+    }
+    await loadAppointments()
+  }
+  exito.style.display="block"
+})
+function updatePaginator(){
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
+  if(pageInfo) pageInfo.textContent = `Página ${currentPage} de ${totalPages}`
+  if(btnPrev) btnPrev.disabled = currentPage<=1
+  if(btnNext) btnNext.disabled = currentPage>=totalPages
+}
+btnAplicarFiltro?.addEventListener('click',async()=>{
+  currentPage=1
+  await loadAppointments()
+})
+btnLimpiarFiltro?.addEventListener('click',async()=>{
+  if(filtroEspecialidad) filtroEspecialidad.value='__all__'
+  if(filtroMedico) filtroMedico.value=''
+  currentPage=1
+  await loadAppointments()
+})
+btnPrev?.addEventListener('click',async()=>{
+  if(currentPage>1){ currentPage--; await loadAppointments() }
+})
+btnNext?.addEventListener('click',async()=>{
+  currentPage++; await loadAppointments()
+})
+appointmentsList.addEventListener('click',async(e)=>{
+  const t=e.target
+  if(!(t instanceof HTMLElement))return
+  const action=t.dataset.action
+  const id=t.dataset.id
+  if(!action||!id)return
+  if(action==='cancelar'){
+    if(!sb)return
+    const { error } = await sb.from('appointments').delete().eq('id', id)
+    if(error){ misStatus.textContent='No se pudo cancelar' } else { misStatus.textContent='Cita cancelada' }
+    await loadAppointments()
+  }
+  if(action==='reprogramar'){
+    reproId.value=id
+    reproFecha.min=hoyISO()
+    reproHora.min='08:00'
+    reproHora.max='18:00'
+    reproHora.step=1800
+    reproForm.classList.remove('hidden')
+  }
+})
+document.getElementById('btn-repro-cancel').addEventListener('click',()=>{
+  reproForm.classList.add('hidden')
+  reproId.value=''
+})
+document.getElementById('btn-repro-save').addEventListener('click',async()=>{
+  if(!sb)return
+  const id=reproId.value
+  const nf=reproFecha.value
+  const nh=reproHora.value
+  if(!id||!nf||!nh){ misStatus.textContent='Completa fecha y hora'; return }
+  const [hh,mm]=nh.split(':').map(Number)
+  const total=hh*60+mm
+  if(!(total>=480 && total<=1080 && mm%30===0)){ misStatus.textContent='Hora inválida'; return }
+  const { error } = await sb.from('appointments').update({ fecha:nf, hora:nh }).eq('id', id)
+  if(error){ misStatus.textContent='No se pudo reprogramar' } else { misStatus.textContent='Cita reprogramada' }
+  reproForm.classList.add('hidden')
+  reproId.value=''
+  await loadAppointments()
+})
+</script>
+</body>
+</html>
